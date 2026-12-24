@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icy Metres to the Bus</title>
+<meta name="description" content="How many icy metres are left between each hillside home and the bus, and which of them to heat first.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>Icy Metres to the Bus</strong>
+  <nav aria-label="Steps">
+    <button data-step="1">1 Your door</button>
+    <button data-step="2">2 The gaps</button>
+    <button data-step="3">3 Spend it</button>
+    <button data-step="4">4 Cable fails</button>
+  </nav>
+</header>
+
+<main>
+<section id="hero">
+  <canvas id="map" aria-hidden="true"></canvas>
+  <div id="shade"></div>
+  <div id="marks"></div>
+  <div id="panel">
+    <h1 aria-live="polite"><span id="before"></span><b id="big"></b><span id="after"></span></h1>
+
+    <div data-for="1">
+      <p id="story"></p>
+      <button class="main" data-step="2">See the gaps</button>
+      <p class="small">Tap any home on the map, or <button class="link" id="another">try another door</button>.</p>
+    </div>
+
+    <div data-for="2">
+      <p>A gap is all the ice left on one home's way. Gap 1 opens the most homes per metre. Gil means side street.</p>
+      <ol id="gaps"></ol>
+      <button class="main" data-step="3">Spend 300 metres</button>
+    </div>
+
+    <div data-for="3">
+      <label for="metres">Metres to heat</label>
+      <input id="metres" type="range" min="0" max="600" step="50" value="300">
+      <div id="rules" role="radiogroup" aria-label="How to choose the metres"></div>
+      <p id="cost"></p>
+      <button class="main" id="worklist">Download the work list</button>
+      <p class="small"><button class="link" data-step="4">What if a cable fails?</button></p>
+    </div>
+
+    <div data-for="4">
+      <p id="broken"></p>
+      <ol id="crew"></ol>
+      <button class="main" id="crewlist">Download the crew list</button>
+      <p class="small">Tap another orange stretch to break it.</p>
+    </div>
+  </div>
+</section>
+<p id="note"><span>Sangdo 4-dong, Seoul. Map: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></span> <span class="key"><i class="ice"></i>ice: 1 m up in 12, no heating</span> <span class="key"><i class="heat"></i>already heated</span> <span id="roofs"></span></p>
+
+<div class="page">
+<section id="work">
+  <h2 id="workhead"></h2>
+  <div class="scroll"><table id="worktable"></table></div>
+  <p>Cost uses 1.07 million won a metre: Jung-gu, another Seoul district, reported 882 million won for 825 metres at eight sites in 2026. Someone has to walk each stretch before it goes into a budget.</p>
+</section>
+
+<section>
+  <h2>In our model, the heating already in place opens 115 homes. The same metres, placed gap by gap, would open 321.</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Homes opened with the same metres</th><th>As built</th><th>Gaps first</th><th>Busiest first</th><th>Steepest first</th></tr></thead>
+    <tbody>
+      <tr><th>The 572 metres in place, from nothing</th><td>115</td><td>321</td><td>269</td><td>62</td></tr>
+      <tr id="here"></tr>
+      <tr><th>200 made-up hills, 300 metres, middle value</th><td></td><td>153</td><td>109</td><td>0</td></tr>
+    </tbody>
+  </table></div>
+  <p>Steepest first heats whole blocks by slope. Busiest first heats the blocks that most homes have to cross. Gaps first aims at this very count, so it should lead. It still lost to busiest first on 3 of the 200 made-up hills, because it takes one gap at a time.</p>
+  <p>The district may weigh other things too; the city's list does not say why each stretch was chosen. The 572 metres are the four stretches as drawn on this map. The list gives them 595.</p>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Seoul has heated 148 km of road in 992 stretches. Of these, 440 are 100 metres or shorter.</h2>
+    <p>A short stretch helps only if the road before and after it is clear too. The city's list gives a length and an address for each stretch. It does not show which ones join up, or who still meets ice on the way.</p>
+    <p class="small">Counted from Seoul Open Data OA-22584, 1 October 2026 edition. One project can fill several rows, so 440 short rows are not 440 gaps.</p>
+  </div>
+  <div id="bars" role="img" aria-label="Bar chart of stretch lengths in Seoul's list"></div>
+</section>
+
+<section>
+  <h2>How it is worked out</h2>
+  <ol class="how">
+    <li>Streets are cut into pieces of about 10 metres. We count a piece as <b>icy</b> if it climbs 1 metre or more in every 12 (1:12, about 8%) and has no heating. Stairs are always icy. Main roads never are, because we assume they are cleared first.</li>
+    <li>Each home takes the way to a bus stop with the <b>fewest icy metres</b>, up to 1.5 times the shortest way.</li>
+    <li>A way is <b>clear</b> when no more than 10 icy metres are left on it.</li>
+    <li>All the ice left on one home's way is one <b>gap</b>. The tool heats the gap that opens the most homes per metre, works out every way again, and repeats until the metres run out.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>How far to trust it</h2>
+  <div class="scroll"><table>
+    <tbody>
+      <tr><th>The heated stretches</th><td>Seoul's list has four on the side streets of Yangnyeong-ro, given by house number. All four are on the map. House numbers there rise by one about every 5 metres. For 24 addresses already on the map, that rule was off by 12 metres in the middle case and 55 at worst.</td></tr>
+      <tr><th>The slopes</th><td>The ground height data has a grid of about 30 metres, so a short steep ramp can be missed. Of the metres the city chose to heat, 66% come out at 1:12 or steeper, against 32% of all streets here.</td></tr>
+      <tr><th>The 1:12 limit</th><td>It is the steepest running slope US guidance allows for a new wheelchair ramp. The result moves a lot with it. At 6%, Soon-ja's 55 metres become 176 and about 350 homes have a clear way today. At 10% it is 26 metres and about 650 homes. Gap 1 is on 25-gil at both, and gaps first still leads.</td></tr>
+      <tr><th>The homes</th><td>972 residential buildings from OpenStreetMap. A block of flats counts once.</td></tr>
+      <tr><th>Not checked yet</th><td>Real ice, shade and wind. Power supply and pipes under the road. Nobody has walked these streets for this project, and the district has not reviewed it.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="sources">
+  <h2>Sources</h2>
+  <ul>
+    <li>Streets, homes and bus stops: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>, taken 24 December 2026</li>
+    <li>Ground height: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles on AWS</a></li>
+    <li><a href="https://data.seoul.go.kr/dataList/OA-22584/F/1/datasetView.do">Heated road stretches, Seoul Open Data OA-22584</a></li>
+    <li><a href="https://biz.heraldcorp.com/article/10929938">Jung-gu: 8 sites, 825 metres, 882 million won, Herald Business (Korean)</a></li>
+    <li><a href="https://www.access-board.gov/ada/guides/chapter-4-ramps-and-curb-ramps/">Ramp slope of 1:12, US Access Board</a></li>
+    <li>Typeface: Pretendard (OFL). Icons: Lucide (ISC).</li>
+    <li><a href="https://github.com/sesepark/contest-icy-metres">Code, checks and the comparison</a></li>
+  </ul>
+</section>
+</div>
+</main>
+<script src="sangdo.js"></script>
+<script src="seoul.js"></script>
+<script src="model.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
